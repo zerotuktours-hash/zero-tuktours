@@ -1616,6 +1616,22 @@
       else fetch(TRACK_URL, { method: "POST", body: body, mode: "no-cors", keepalive: true });
     } catch (e) {}
   }
+  /* Conta as leituras do QR dos cartões (separador 📷 Leituras QR). Uma por código e por sessão do browser. */
+  function trackScan(code) {
+    try {
+      var key = "zt_scan_" + code;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch (e) {}
+    try {
+      var body = new URLSearchParams();
+      body.set("t", "qr");
+      body.set("ref", code);
+      body.set("lang", (navigator.language || "").slice(0, 2));
+      if (navigator.sendBeacon) navigator.sendBeacon(TRACK_URL, body);
+      else fetch(TRACK_URL, { method: "POST", body: body, mode: "no-cors", keepalive: true });
+    } catch (e) {}
+  }
   var currentLang = "en";
   var PARTNER = null;
 
@@ -3017,6 +3033,7 @@
         return;
       }
       PARTNER = candidate;
+      if (fromUrl) trackScan(candidate);
       if (fromUrl && !(stored && stored.c === candidate)) {
         try { localStorage.setItem("zt_ref", JSON.stringify({ c: candidate, t: Date.now() })); } catch (e) {}
       }
